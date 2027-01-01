@@ -1,0 +1,56 @@
+name: MacSwiftUITemplate
+
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: "2.49.1"
+
+packages:
+  AppCore:
+    path: Core
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    GENERATE_INFOPLIST_FILE: NO
+
+targets:
+  MacSwiftUITemplate:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: App/Sources
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Mac SwiftUI Template
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "13.0"
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHighResolutionCapable: true
+        NSPrincipalClass: NSApplication
+    dependencies:
+      - package: AppCore
+        product: AppCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.macswiftuitemplate
+        PRODUCT_NAME: MacSwiftUITemplate
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  MacSwiftUITemplate:
+    build:
+      targets:
+        MacSwiftUITemplate: all
+    run:
+      config: Debug
+    archive:
+      config: Release

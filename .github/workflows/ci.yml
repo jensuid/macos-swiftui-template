@@ -1,0 +1,95 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: "2.49.1"
+  XCODEGEN_SHA256: "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
+
+jobs:
+  verify:
+    name: verify (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-26
+          - arch: x86_64
+            runner: macos-26-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install XcodeGen (pinned)
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/xcodegen-$XCODEGEN_VERSION.zip"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $archive" | shasum -a 256 -c -
+          extract="$RUNNER_TEMP/xcodegen-$XCODEGEN_VERSION"
+          prefix="$RUNNER_TEMP/xcodegen"
+          rm -rf "$extract" "$prefix"
+          mkdir -p "$prefix"
+          unzip -q "$archive" -d "$extract"
+          PREFIX="$prefix" bash "$extract/xcodegen/install.sh"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+      - name: Toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+          xcodegen --version
+      - name: Verify
+        run: bash scripts/verify.sh
+
+  package:
+    name: universal app (ad-hoc)
+    needs: verify
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install XcodeGen (pinned)
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/xcodegen-$XCODEGEN_VERSION.zip"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $archive" | shasum -a 256 -c -
+          extract="$RUNNER_TEMP/xcodegen-$XCODEGEN_VERSION"
+          prefix="$RUNNER_TEMP/xcodegen"
+          rm -rf "$extract" "$prefix"
+          mkdir -p "$prefix"
+          unzip -q "$archive" -d "$extract"
+          PREFIX="$prefix" bash "$extract/xcodegen/install.sh"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+      - name: Package
+        run: bash scripts/package.sh
+      - name: Show artifact
+        run: ls -lh dist
+      - name: Upload universal app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MacSwiftUITemplate-universal-${{ github.sha }}
+          path: dist/MacSwiftUITemplate-universal.zip
+          if-no-files-found: error
+          retention-days: 14
