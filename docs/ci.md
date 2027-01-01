@@ -86,6 +86,11 @@ The packaging script checks all of these before upload:
 
 The app is intentionally not notarized. A "damaged" message normally means the signature is invalid, not that the app is missing a developer account; the package checks above must pass.
 
+After Finder has opened the app once, launch it from Terminal with
+`open -a "/Applications/MacSwiftUITemplate.app"`. The `xattr` command is
+optional and only applies to the actual app path; it is not required after a
+successful Finder **Open**.
+
 ## Private repositories
 
 If the repository is private, the same workflow still works, but hosted macOS minutes count against the account's included compute credit. Before adding more jobs:

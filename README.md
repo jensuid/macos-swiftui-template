@@ -57,6 +57,11 @@ On the target Mac (macOS 13.7.8 is the reference test device):
 2. First launch: right-click → **Open** (macOS 13/14) or System Settings →
    Privacy & Security → **Open Anyway** (macOS 15+), or run:
    `xattr -dr com.apple.quarantine "/Applications/MacSwiftUITemplate.app"`.
+   Once Finder has opened the app once, the quarantine bypass is no longer
+   needed. Launch it from Terminal with
+   `open -a "/Applications/MacSwiftUITemplate.app"`.
+   The `xattr` command is optional and only works against the real app path;
+   if the app lives elsewhere, update the path.
 3. Smoke-test the window and main flow. CI runs on macOS 26, so this check is
    mandatory before calling a release verified.
 

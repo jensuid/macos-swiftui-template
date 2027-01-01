@@ -71,6 +71,7 @@ CI runs on macOS 26. Before a release, download the artifact, unzip it, and on t
 
 1. Move the app to `/Applications`.
 2. First launch: right-click → **Open** (macOS 13/14), or System Settings → Privacy & Security → **Open Anyway** (macOS 15+), or run `xattr -dr com.apple.quarantine "/Applications/MacSwiftUITemplate.app"`.
+   Once Finder has opened it once, launch it from Terminal with `open -a "/Applications/MacSwiftUITemplate.app"`. `xattr` is optional and only works against the real app path.
 3. Check that the window opens, the main flow works, and the UI is responsive on the Intel HD 4000 / OCLP setup.
 4. Record the result and any performance or rendering issue.
 
