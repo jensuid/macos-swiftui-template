@@ -6,7 +6,7 @@ This is a macOS 13+ SwiftUI template built from a Linux coding host. Builds, tes
 
 - `docs/architecture.md` — decisions and layout
 - `docs/ci.md` — workflow, artifacts, Gatekeeper, runner/cost notes
-- `scripts/verify.sh`, `scripts/package.sh`, `.github/workflows/ci.yml` — the executable source of truth
+- `scripts/verify.sh`, `scripts/package.sh`, `scripts/ci-macos.sh`, `.github/workflows/ci.yml` — the executable source of truth
 
 For DSH, the project skill is `.dsh/skills/macos-swiftui-build/SKILL.md` and loads automatically when the session starts at the repository root.
 
@@ -26,13 +26,14 @@ For DSH, the project skill is `.dsh/skills/macos-swiftui-build/SKILL.md` and loa
 1. Read the architecture doc and the relevant source.
 2. Edit. Add logic tests in `Core/Tests/AppCoreTests` when the change is testable.
 3. Commit, push a branch/PR, or run the workflow manually.
-4. Watch CI with a bounded wait:
-   - `gh run list --workflow ci.yml --limit 5`
-   - `gh run view <run-id> --log-failed`
-   - Fall back to the GitHub UI/API if `gh` is unavailable.
+4. Watch CI with the helper (requires an authenticated `gh`):
+   - `scripts/ci-macos.sh status`
+   - `scripts/ci-macos.sh wait --timeout 900` (exit 0 = success, 1 = failure, 2 = timeout/error)
+   - `scripts/ci-macos.sh logs` after a failure
+   - Fall back to `gh run list` / `gh run view --log-failed` or the GitHub UI/API.
 5. Fix the first real failure and rerun. Do not claim success without a run URL.
 6. Download the artifact when authorized:
-   `gh run download <run-id> -n "MacSwiftUITemplate-universal-<sha>"`
+   `scripts/ci-macos.sh artifact`
 
 ## CI map
 
@@ -41,6 +42,8 @@ For DSH, the project skill is `.dsh/skills/macos-swiftui-build/SKILL.md` and loa
 - `package` — `macos-26`, after both verify jobs pass; uploads `MacSwiftUITemplate-universal-<sha>.zip`
 
 Standard hosted runners are free for public repositories; private repositories consume included compute credit. XcodeGen is pinned to 2.49.1 with a SHA-256 check; the runner uses Xcode 26.6 by default.
+
+`scripts/ci-macos.sh` is read-only and never builds locally. It requires `gh auth login`. If `gh` cannot write `~/.cache/gh` in a sandbox, set `XDG_CACHE_HOME` to a writable directory (for example `.artifacts/gh-cache`). Logs and artifacts go under `.artifacts/` and are ignored by Git.
 
 ## Acceptance
 

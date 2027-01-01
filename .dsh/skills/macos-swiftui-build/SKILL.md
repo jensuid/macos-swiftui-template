@@ -14,6 +14,7 @@ Read and follow these files first:
 
 - `scripts/verify.sh` — generates the Xcode project, runs the `AppCore` tests, builds the app.
 - `scripts/package.sh` — archives a universal app, ad-hoc signs it, checks min OS/architectures/signature, zips it.
+- `scripts/ci-macos.sh` — agent-facing status/wait/logs/artifact helper around GitHub Actions (requires authenticated `gh`).
 - `.github/workflows/ci.yml` — the scheduled execution of both scripts.
 - `docs/ci.md` — CI, artifacts, Gatekeeper, and private-repo cost notes.
 - `docs/architecture.md` — decisions and project layout.
@@ -34,6 +35,7 @@ If this skill conflicts with those files, the scripts, workflow, and docs win; u
 
 - `verify (arm64)` on `macos-26` and `verify (x86_64)` on `macos-26-intel`: XcodeGen generate, `swift test` for `AppCore`, `xcodebuild build` for the app.
 - `package` on `macos-26`, after both verify jobs pass: universal archive, ad-hoc sign, verify, zip, upload artifact `MacSwiftUITemplate-universal-<sha>.zip`.
+- `scripts/ci-macos.sh` wraps status, wait (with timeout), failed-log summary, and artifact download. It never builds locally.
 - Standard hosted runners are free for public repositories. Private repositories consume the account's included compute credit.
 - The runner's default toolchain is Xcode 26.6; XcodeGen is pinned to 2.49.1 with a SHA-256 check. Do not change these casually.
 - There are no app test targets or UI tests yet. Do not claim they ran.
@@ -43,13 +45,15 @@ If this skill conflicts with those files, the scripts, workflow, and docs win; u
 1. Read `docs/architecture.md` and the relevant source before editing.
 2. Make the change. Put new logic in `AppCore` with tests under `Core/Tests/AppCoreTests` when possible.
 3. Commit and push a branch, open a pull request, or run the workflow manually (`workflow_dispatch`).
-4. Monitor CI with bounded waits:
-   - `gh run list --workflow ci.yml --limit 5`
-   - `gh run view <run-id> --log-failed`
+4. Monitor CI with `scripts/ci-macos.sh` (requires an authenticated `gh`):
+   - `scripts/ci-macos.sh status`
+   - `scripts/ci-macos.sh wait --timeout 900` (exit 0 = success, 1 = failure, 2 = timeout/error)
+   - `scripts/ci-macos.sh logs` after a failure
    - If `gh`/a token is unavailable, use the GitHub API or ask the owner for the run URL; do not invent results.
 5. On failure, identify the first real error, fix it, push again, and report the run URL.
 6. On success, download the artifact when authorized:
-   `gh run download <run-id> -n "MacSwiftUITemplate-universal-<sha>"`
+   `scripts/ci-macos.sh artifact`
+   (fallback: `gh run download <run-id> -n "MacSwiftUITemplate-universal-<sha>"`)
    If you cannot download it, report that the artifact is unverified.
 
 ## Artifact acceptance
@@ -78,7 +82,7 @@ An app that only passes CI on macOS 26 is not release-verified for the macOS 13 
 - **XcodeGen version or missing `xcodegen`** — CI must use the pinned version/checksum. Fix the workflow, not the local machine.
 - **Signing failure** — builds are intentionally `CODE_SIGNING_ALLOWED=NO` and signed ad-hoc afterwards. Do not introduce a team, provisioning profile, or Developer ID.
 - **Tests pass locally but not in CI** — CI is authoritative. There is no local macOS build here; report what you actually observed.
-- **`gh` missing** — use GitHub UI/API or ask for the run URL; do not poll forever.
+- **`gh` missing or cache permission denied** — the helper needs an authenticated `gh` CLI. In a sandbox that cannot create `~/.cache/gh`, set `XDG_CACHE_HOME` to a writable directory (for example `.artifacts/gh-cache`). Never commit tokens.
 
 ## Cross-agent use
 

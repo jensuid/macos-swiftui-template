@@ -46,6 +46,26 @@ xcodebuild archive -project MacSwiftUITemplate.xcodeproj -scheme MacSwiftUITempl
 codesign --force --sign - --timestamp=none build/MacSwiftUITemplate.xcarchive/Products/Applications/MacSwiftUITemplate.app
 ```
 
+## Agent CI helper
+
+`scripts/ci-macos.sh` wraps read-only GitHub Actions operations for coding agents. It requires an authenticated `gh` CLI and never runs a local build:
+
+| Command | Effect |
+|---|---|
+| `status` | Show the latest run of `ci.yml` |
+| `wait --timeout 900` | Poll until the run finishes; exit 0 = success, 1 = failure, 2 = timeout/error |
+| `logs` | Save failed-step logs under `.artifacts/ci/` and print a bounded summary |
+| `artifact` | Download the universal zip under `.artifacts/download/<run>/` and print its path |
+
+Options: `--repo OWNER/NAME`, `--run ID`, `--timeout`, `--interval`, `--dest`; run with `--help` for the full list. Logs and artifacts are ignored by Git.
+
+Requirements and notes:
+
+- Run `gh auth login` on the machine doing the monitoring. Keep the token in the gh configuration or environment; never in this repository. Pushing changes to workflow files requires the `workflow` scope.
+- In a sandbox where `gh` cannot create `~/.cache/gh`, set `XDG_CACHE_HOME` to a writable directory (for example `.artifacts/gh-cache`).
+- Set `GH_BIN` to use a gh executable outside `PATH`.
+- The helper does not replace the CI lifecycle: it only reads run status, logs, and artifacts.
+
 ## Verifying an artifact
 
 The packaging script checks all of these before upload:
