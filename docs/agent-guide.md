@@ -17,6 +17,9 @@ host and the 2012 MacBook never build.
 The skill and helper are thin layers over the same scripts and workflow. If they
 disagree with the repository, the scripts/workflow win — fix the docs.
 
+Versi Bahasa Indonesia, fokus dari spec sampai aplikasi berjalan:
+[panduan-implementasi.id.md](panduan-implementasi.id.md).
+
 ## 1. One-time setup
 
 ### DSH

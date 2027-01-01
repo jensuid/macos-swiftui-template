@@ -9,6 +9,7 @@ A small, agent-friendly starter for macOS 13+ SwiftUI desktop apps:
 - `scripts/ci-macos.sh` for status/wait/logs/artifact from a coding-agent shell
 - Portable agent instructions (`AGENTS.md`, `docs/ci.md`, `docs/architecture.md`)
 - Single-page usage guide for the skill and CI helper: [`docs/agent-guide.md`](docs/agent-guide.md)
+- Indonesian guide, from spec to a running app: [`docs/panduan-implementasi.id.md`](docs/panduan-implementasi.id.md)
 - Project skill for DSH at `.dsh/skills/macos-swiftui-build/SKILL.md`
 
 Builds never run on the developer's old MacBook. The coding agent pushes; CI
