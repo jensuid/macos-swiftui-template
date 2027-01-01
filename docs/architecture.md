@@ -79,6 +79,7 @@ scripts/ci-macos.sh         agent helper: status, wait, logs, artifact
 .dsh/skills/…/SKILL.md      DSH adapter (uses the same scripts/docs)
 AGENTS.md                   cross-agent entry point
 docs/ci.md                  CI, artifacts, install, cost notes
+docs/agent-guide.md         skill + CI helper usage guide
 ```
 
 ## Change rules

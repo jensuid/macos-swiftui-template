@@ -8,6 +8,7 @@ A small, agent-friendly starter for macOS 13+ SwiftUI desktop apps:
 - Universal (arm64 + x86_64) ad-hoc signed `.app` artifact
 - `scripts/ci-macos.sh` for status/wait/logs/artifact from a coding-agent shell
 - Portable agent instructions (`AGENTS.md`, `docs/ci.md`, `docs/architecture.md`)
+- Single-page usage guide for the skill and CI helper: [`docs/agent-guide.md`](docs/agent-guide.md)
 - Project skill for DSH at `.dsh/skills/macos-swiftui-build/SKILL.md`
 
 Builds never run on the developer's old MacBook. The coding agent pushes; CI
@@ -67,9 +68,9 @@ On the target Mac (macOS 13.7.8 is the reference test device):
 
 ## Agents
 
-- Any coding agent: start with `AGENTS.md`, then `docs/ci.md` and
-  `docs/architecture.md`. Builds happen only in CI. Use `scripts/ci-macos.sh`
-  for run status, failed logs, and artifacts.
+- Any coding agent: start with [`docs/agent-guide.md`](docs/agent-guide.md) and
+  `AGENTS.md`, then `docs/ci.md` and `docs/architecture.md`. Builds happen only
+  in CI. Use `scripts/ci-macos.sh` for run status, failed logs, and artifacts.
 - DSH: the session started at the repository root discovers
   `.dsh/skills/macos-swiftui-build/SKILL.md`.
 - Cross-agent tool reuse: keep operations in `scripts/`/CI. If a tool layer is

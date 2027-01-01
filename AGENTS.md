@@ -4,6 +4,7 @@ This is a macOS 13+ SwiftUI template built from a Linux coding host. Builds, tes
 
 ## Read first
 
+- `docs/agent-guide.md` — how to use the DSH skill and CI helper (start here)
 - `docs/architecture.md` — decisions and layout
 - `docs/ci.md` — workflow, artifacts, Gatekeeper, runner/cost notes
 - `scripts/verify.sh`, `scripts/package.sh`, `scripts/ci-macos.sh`, `.github/workflows/ci.yml` — the executable source of truth

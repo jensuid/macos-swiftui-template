@@ -18,6 +18,7 @@ Read and follow these files first:
 - `.github/workflows/ci.yml` — the scheduled execution of both scripts.
 - `docs/ci.md` — CI, artifacts, Gatekeeper, and private-repo cost notes.
 - `docs/architecture.md` — decisions and project layout.
+- `docs/agent-guide.md` — one-page guide to this skill and `scripts/ci-macos.sh`.
 
 If this skill conflicts with those files, the scripts, workflow, and docs win; update this skill after fixing them.
 
